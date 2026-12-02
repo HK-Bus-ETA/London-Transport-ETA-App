@@ -1,0 +1,14 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.loohp.londontransporteta",
+      "sha256_cert_fingerprints": [
+        "00:56:3D:B0:53:B8:4D:91:C8:72:F6:71:CD:0F:E4:17:11:4F:B2:C4:3F:50:57:1D:93:F4:E2:12:D7:31:2F:C5",
+        "A5:C7:58:8D:91:34:A1:BF:CB:0D:27:57:2F:71:E5:A2:33:22:A7:61:7A:D3:47:0C:B4:0E:8C:50:E7:3F:6D:1E",
+        "52:96:C0:9C:FB:69:C3:DF:ED:E7:A4:EB:98:9D:14:F1:51:F0:FB:85:03:7C:39:CE:CF:DD:7B:98:E8:AB:9E:71"
+      ]
+    }
+  }
+]
