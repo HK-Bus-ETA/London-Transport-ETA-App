@@ -3,6 +3,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>London Transport ETA</title>
-<h1>London Transport ETA</h1>
-<p>Open this link on a device with London Transport ETA installed.</p>
+<script>
+    const path = window.location.pathname;
+    if (path.startsWith("/route/") || /^\/[A-Z_]+$/.test(path)) {
+        window.location.replace("/#" + path + window.location.search);
+    }
+</script>
+<h1>Page not found</h1>
+<a href="/">Open London Transport ETA</a>
 </html>
