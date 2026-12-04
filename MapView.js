@@ -260,7 +260,13 @@ class WebMap {
         this.routeArrowMarkers = [];
     }
 
-    addMarkings(stopsJsArray, stopNamesJsArray, pathsJsArray, colorHex, opacity, outlineHex, outlineOpacity, iconFile, anchorX, anchorY, indexMap, shouldShowStopIndex, selectStopCallback) {
+    addMarkings(stopsJsArray, stopNamesJsArray, pathsJsArray, colorHex, opacity, outlineHex, outlineOpacity, iconFile, closedStopIndices, anchorX, anchorY, indexMap, shouldShowStopIndex, selectStopCallback) {
+        const closedStops = new Set(closedStopIndices ? closedStopIndices.split(",").map(Number) : []);
+        const closedIcon = L.icon({
+            iconUrl: "assets/bus_tfl_closed.svg",
+            iconSize: [30, 30],
+            iconAnchor: [anchorX * 30, anchorY * 30]
+        });
         var stopIcon = L.icon({
             iconUrl: iconFile,
             iconSize: [30, 30],
@@ -279,7 +285,7 @@ class WebMap {
             } else {
                 title = "<div style='text-align: center;'>" + stopNames[index] + "<div>";
             }
-            var marker = L.marker(point, {icon: stopIcon})
+            var marker = L.marker(point, {icon: closedStops.has(index) ? closedIcon : stopIcon})
                 .addTo(this.layer)
                 .bindPopup(title, { offset: L.point(0, -22), closeButton: false })
                 .on('click', () => {
