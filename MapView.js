@@ -1,9 +1,8 @@
 class WebMap {
-    constructor(language, darkMode, backgroundColor, sizeToggleCallback) {
+    constructor(darkMode, backgroundColor, sizeToggleCallback) {
         this.valid = true;
-        this.tileUrlOverrideStorageKey = "hkbuseta.map.tileUrlOverride";
+        this.tileUrlOverrideStorageKey = "londontransporteta.map.tileUrlOverride";
         this.tileUrlOverride = localStorage.getItem(this.tileUrlOverrideStorageKey) || "";
-        this.lastTileLanguage = language;
         this.lastTileDarkMode = darkMode;
         this.lastTileBackgroundColor = backgroundColor;
         this.mapElement = document.createElement("div");
@@ -14,10 +13,10 @@ class WebMap {
         this.mapElement.classList.add("prevent-select");
         document.body.appendChild(this.mapElement);
 
-        this.map = L.map(this.mapId).setView([22.2906812,114.1732862], 13);
+        this.map = L.map(this.mapId).setView([51.5074, -0.1278], 13);
 
         this.tileLayers = L.layerGroup().addTo(this.map);
-        setTimeout(() => this.reloadTiles(language, darkMode, backgroundColor), 10);
+        setTimeout(() => this.reloadTiles(darkMode, backgroundColor), 10);
 
         this.layer = L.layerGroup().addTo(this.map);
         this.map.createPane('routeDirections');
@@ -78,7 +77,11 @@ class WebMap {
         this.tileUrlApplyButton.type = "button";
         this.tileUrlResetButton = L.DomUtil.create('button', '', this.tileUrlActions);
         this.tileUrlResetButton.type = "button";
-        this.setTileUrlControlLanguage(language);
+        this.tileUrlButton.title = "Override map tiles URL";
+        this.tileUrlButton.setAttribute("aria-label", this.tileUrlButton.title);
+        this.tileUrlLabel.innerText = "Map tiles URL";
+        this.tileUrlApplyButton.innerText = "Apply";
+        this.tileUrlResetButton.innerText = "Reset";
         L.DomEvent.disableClickPropagation(this.tileUrlControlContainer);
         L.DomEvent.disableScrollPropagation(this.tileUrlControlContainer);
         L.DomEvent.on(this.tileUrlButton, 'click', L.DomEvent.stopPropagation)
@@ -113,11 +116,9 @@ class WebMap {
         }
     }
 
-    reloadTiles(language, darkMode, backgroundColor) {
-        this.lastTileLanguage = language;
+    reloadTiles(darkMode, backgroundColor) {
         this.lastTileDarkMode = darkMode;
         this.lastTileBackgroundColor = backgroundColor;
-        this.setTileUrlControlLanguage(language);
         this.tileLayers.clearLayers();
 
         const alpha = (backgroundColor >> 24) & 0xFF;
@@ -128,44 +129,17 @@ class WebMap {
         this.mapElement.style.backgroundColor = "rgba(" + red + ", " + green + ", " + blue + ", " + alphaCss + ")";
 
         const customTileUrl = this.tileUrlOverride.length > 0;
-        const defaultTileUrl = darkMode ? 'https://cartodb-basemaps-{s}.global.ssl.fastly.net/light_nolabels/{z}/{x}/{y}.png?key=cb1_2hza_1_5548584f4b723493af41eb95' : 'https://cartodb-basemaps-{s}.global.ssl.fastly.net/rastertiles/voyager_nolabels/{z}/{x}/{y}.png?key=cb1_2hza_1_5548584f4b723493af41eb95';
+        const defaultTileUrl = darkMode ? 'https://cartodb-basemaps-{s}.global.ssl.fastly.net/dark_all/{z}/{x}/{y}.png?key=cb1_2hza_1_5548584f4b723493af41eb95' : 'https://cartodb-basemaps-{s}.global.ssl.fastly.net/rastertiles/voyager/{z}/{x}/{y}.png?key=cb1_2hza_1_5548584f4b723493af41eb95';
         L.tileLayer(this.tileUrlOverride || defaultTileUrl, {
             maxZoom: 19,
-            attribution: customTileUrl ? '' : '&copy; <a href="https://www.openstreetmap.org/copyright">OSM</a> contributors &copy; <a href="https://carto.com/attributions">CARTO</a> &copy; <a href="https://api.portal.hkmapservice.gov.hk/disclaimer">HKSAR Gov</a>'
+            className: customTileUrl && darkMode ? "leaflet-dark-custom-tiles" : "",
+            attribution: customTileUrl ? '' : '&copy; <a href="https://www.openstreetmap.org/copyright">OSM</a> contributors &copy; <a href="https://carto.com/attributions">CARTO</a>'
         }).addTo(this.tileLayers);
-        if (!customTileUrl) {
-            L.tileLayer('https://mapapi.geodata.gov.hk/gs/api/v1.0.0/xyz/label/hk/{lang}/WGS84/{z}/{x}/{y}.png'.replace("{lang}", language === "en" ? "en" : "tc"), {
-                maxZoom: 19,
-            }).addTo(this.tileLayers);
-        }
 
-        const mapComponents = document.querySelectorAll('.leaflet-layer, .leaflet-control-zoom, .leaflet-control-attribution');
-        if (darkMode) {
-            mapComponents.forEach(element => element.classList.add('leaflet-dark-theme'));
-            this.tileUrlControlContainer.classList.add('leaflet-dark-theme');
-        } else {
-            mapComponents.forEach(element => element.classList.remove('leaflet-dark-theme'));
-            this.tileUrlControlContainer.classList.remove('leaflet-dark-theme');
-        }
-    }
-
-    setTileUrlControlLanguage(language) {
-        const text = language === "en" ? {
-            title: "Override map tiles URL",
-            label: "Map tiles URL",
-            apply: "Apply",
-            reset: "Reset"
-        } : {
-            title: "\u8986\u84cb\u5730\u5716\u5716\u78da\u7db2\u5740",
-            label: "\u5730\u5716\u5716\u78da\u7db2\u5740",
-            apply: "\u78ba\u8a8d",
-            reset: "\u91cd\u8a2d"
-        };
-        this.tileUrlButton.title = text.title;
-        this.tileUrlButton.setAttribute("aria-label", text.title);
-        this.tileUrlLabel.innerText = text.label;
-        this.tileUrlApplyButton.innerText = text.apply;
-        this.tileUrlResetButton.innerText = text.reset;
+        this.mapElement.querySelectorAll(".leaflet-control-zoom, .leaflet-control-attribution").forEach(element =>
+            element.classList.toggle("leaflet-dark-theme", darkMode)
+        );
+        this.tileUrlControlContainer.classList.toggle("leaflet-dark-theme", darkMode);
     }
 
     toggleTileUrlPanel() {
@@ -191,7 +165,7 @@ class WebMap {
             localStorage.removeItem(this.tileUrlOverrideStorageKey);
         }
         this.hideTileUrlPanel();
-        this.reloadTiles(this.lastTileLanguage, this.lastTileDarkMode, this.lastTileBackgroundColor);
+        this.reloadTiles(this.lastTileDarkMode, this.lastTileBackgroundColor);
     }
 
     resetTileUrlOverride() {
@@ -199,7 +173,7 @@ class WebMap {
         this.tileUrlInput.value = "";
         localStorage.removeItem(this.tileUrlOverrideStorageKey);
         this.hideTileUrlPanel();
-        this.reloadTiles(this.lastTileLanguage, this.lastTileDarkMode, this.lastTileBackgroundColor);
+        this.reloadTiles(this.lastTileDarkMode, this.lastTileBackgroundColor);
     }
 
     remove() {
